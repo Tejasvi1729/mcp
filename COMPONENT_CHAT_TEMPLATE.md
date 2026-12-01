@@ -81,6 +81,7 @@ If this component chunks content, follow the strategy recorded in [`PROJECT_CONT
 
 ## Implementation plan and status
 
+- Keep this component's initial scope focused on what the first end-to-end workflow needs. Identify reusable abstractions from concrete requirements and record assumptions separately from confirmed decisions.
 - [ ] Define component responsibilities and interfaces.
 - [ ] Confirm data contracts and project-context alignment.
 - [ ] Implement the component.

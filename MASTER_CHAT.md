@@ -19,11 +19,14 @@ Add master-chat notes here when they are useful, then promote durable shared dec
 
 ### Current focus
 
-- Initial repository documentation setup.
+- Shape a thin reusable foundation alongside a concrete first workflow.
+- Consider the trip-planning scenario for Jibhi and Shoja as a candidate example, not yet a committed first customer segment or MVP.
 
 ### Next decisions to make
 
-- Define product purpose, users, and success criteria.
+- Choose the first target team segment and workflow.
+- Define the user value and success criteria for the first workflow.
+- Use the first workflow to identify which capabilities should become reusable kit features.
 - Identify components and their boundaries.
 - Record concrete technical design choices and specifications as they are decided (for example, a chunking strategy and its parameters, if applicable).
 

@@ -14,6 +14,7 @@ The master project chat is named **MASTER_CHAT**. Its working notes belong in [`
 - Distinguish confirmed decisions from proposals, open questions, and assumptions. Do not silently promote a proposal to a project-wide decision.
 - Preserve existing decisions unless the task explicitly changes them. Explain material changes and their rationale in the decision log.
 - Keep documentation factual and incremental. The project is being built over time; use `TBD` or an open question rather than inventing missing requirements.
+- Follow the development approach in `PROJECT_CONTEXT.md`: build a thin reusable foundation alongside a concrete workflow, and generalize capabilities when the example provides evidence for doing so. Do not treat illustrative use cases or proposed technologies as confirmed requirements.
 
 ## Documentation responsibilities
 
