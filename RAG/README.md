@@ -2,6 +2,8 @@
 
 This folder implements the first RAG pipeline from ingestion through hybrid retrieval. It uses local FastEmbed inference with `BAAI/bge-small-en-v1.5`, Qdrant full-text BM25, dense-vector search, and Qdrant RRF fusion. It does not call an LLM to write answers; `search` returns evidence chunks for a later MCP/orchestration/generation layer.
 
+The component's design decisions, detailed architecture, and current validation status are documented in [`../RAG_CHAT.md`](../RAG_CHAT.md). Shared product and architecture context is in [`../PROJECT_CONTEXT.md`](../PROJECT_CONTEXT.md).
+
 ## Setup
 
 Run from the `mcp` repository root in PowerShell:

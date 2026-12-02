@@ -4,14 +4,14 @@
 
 This chat owns the `RAG` component in the `mcp` repository. Read [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) at the start of work and whenever shared architecture, data, specifications, or decisions may have changed. Treat it as the central source of truth shared with the master and all specialized chats. Follow [`AGENTS.md`](AGENTS.md) for repository-wide working and documentation practices.
 
-Work independently on the task at hand. Keep component-specific design and implementation details in this document. Record decisions that affect shared architecture, data contracts, requirements, or other components in `PROJECT_CONTEXT.md` too. Keep this opening **Shared project alignment** section identical across all chat documents; replace only `<COMPONENT_NAME>` with this component's name.
+Work independently on the task at hand. Keep component-specific design and implementation details in this document. Record decisions that affect shared architecture, data contracts, requirements, or other components in `PROJECT_CONTEXT.md` too. Component chat documents use the same opening **Shared project alignment** section, with only the component name changed.
 
 ## Component summary
 
 - **Purpose:** Ingest project knowledge, retrieve relevant passages, and provide grounded context to a later generation or orchestration layer.
 - **Status:** Initial ingestion and hybrid-retrieval code is in `RAG/`; runtime validation and threshold tuning remain.
 - **Owner chat:** `RAG_CHAT` component chat.
-- **Related components:** Master chat, future MCP server, future orchestration layer.
+- **Related components:** Master chat, Web Research MCP (separate and not integrated with RAG yet), future orchestration layer.
 - **Code locations:** `RAG/` contains the local Python pipeline and CLI; this document records its design and implementation choices.
 
 ## Responsibilities and boundaries
@@ -19,7 +19,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 - **Owns:** Document ingestion and normalization, chunking, indexing, retrieval, result provenance, and an answer-generation adapter boundary.
 - **Does not own:** Project-wide orchestration, MCP chat coordination, model-provider policy, or the final product workflow.
 - **Upstream dependencies:** Source documents and project code; configured embedding and generation providers.
-- **Downstream dependents:** Future MCP tools and orchestration components that request retrieval or grounded answers.
+- **Downstream dependents:** Future MCP tools and orchestration components that request retrieval or grounded answers. Web Research MCP currently exposes external web evidence separately; direct ingestion into RAG is not implemented.
 
 ## Requirements
 
@@ -214,6 +214,7 @@ The following is a setup sequence, not a record that the steps have already been
 
 ## Change notes
 
+- 2026-12-02: Synchronized the shared project overview and repository README with the implemented RAG scope; evidence retrieval is implemented, while runtime validation and quality evaluation remain pending.
 - 2026-12-02: Updated CLI lifecycle behavior: init starts Qdrant and initializes its collection; start ensures only the container is running; ingest/search/delete ensure Qdrant is running; stop stops Qdrant and preserves its volume. Docker Desktop itself must already be running.
 
 - 2026-12-01: Created from `COMPONENT_CHAT_TEMPLATE.md` after reading `MASTER_CHAT.md` and repository guidance. Recorded the confirmed hybrid retrieval stack, local Qdrant/FastEmbed choices, semantic-first chunking rules, Mermaid diagram, and setup sequence. Generator model remains open.

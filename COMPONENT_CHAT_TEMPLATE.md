@@ -53,7 +53,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 
 ### Chunking (if applicable)
 
-If this component chunks content, follow the strategy recorded in [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) once one is decided. Record the component's concrete behavior as it is decided:
+If this component chunks content, follow the project-level strategy recorded in [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) and document any component-specific details or deviations:
 
 - Input normalization: TBD
 - Semantic boundary method: TBD
