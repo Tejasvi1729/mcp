@@ -97,3 +97,4 @@ Work independently on the task at hand. Keep component-specific design and imple
 ## Change notes
 
 - 2026-12-02: Created a domain-neutral web-research skill grounded in the implemented Web Research MCP interface and documented its boundaries and open host/handoff questions.
+- 2026-12-05: Reconciled project-level status and confirmed the skill uses the implemented Web Research MCP; host validation remains pending.

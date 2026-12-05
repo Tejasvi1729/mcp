@@ -32,9 +32,9 @@ class RAGPipeline:
         self.store = store or QdrantStore(self.settings)
         self._initialized = False
 
-    def initialize(self) -> None:
+    def initialize(self, *, force: bool = False) -> None:
         """Create the collection and required payload indexes if absent."""
-        if not self._initialized:
+        if force or not self._initialized:
             self.store.ensure_collection()
             self._initialized = True
 

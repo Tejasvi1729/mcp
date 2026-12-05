@@ -6,8 +6,8 @@
 
 - **Repository:** `mcp`
 - **Master chat:** `MASTER_CHAT` (see [`MASTER_CHAT.md`](MASTER_CHAT.md))
-- **Project status:** Product concept defined; RAG pipeline implemented and Web Research MCP implemented, provider runtime validation pending
-- **Last updated:** 2026-12-02
+- **Project status:** Product concept defined; RAG pipeline and Web Research/RAG MCPs implemented; MCP host and live runtime validation pending
+- **Last updated:** 2026-12-05
 
 ## Purpose and goals
 
@@ -52,9 +52,9 @@ Build a small reusable foundation alongside a concrete first workflow. Do not tr
 
 ## System architecture
 
-- **Architecture overview:** The local RAG pipeline loads, chunks, indexes, and retrieves project knowledge with provenance using FastEmbed and Qdrant hybrid retrieval. The first Web Research MCP provides read-only Exa and English Wikipedia search/page retrieval tools, returning source records without generating answers. A project skill guides chats to use those tools for focused, source-grounded research. See [`RAG_CHAT.md`](RAG_CHAT.md), [`RAG/README.md`](RAG/README.md), [`WEB_RESEARCH_MCP_CHAT.md`](WEB_RESEARCH_MCP_CHAT.md), [`WEB_RESEARCH_SKILL_CHAT.md`](WEB_RESEARCH_SKILL_CHAT.md), and [`MCPs/WebResearchMCP/README.md`](MCPs/WebResearchMCP/README.md).
-- **Runtime/deployment model:** Both components target local Python execution. Web Research MCP uses stdio as an MCP child process and calls Exa and Wikimedia over HTTPS. Runtime validation against live provider APIs remains pending.
-- **Components and responsibilities:** RAG — loads, chunks, indexes, and retrieves knowledge with source provenance. Web Research MCP — searches Exa and English Wikipedia and returns traceable source evidence. Final answer generation, orchestration, and kit packaging are not implemented.
+- **Architecture overview:** The local RAG pipeline loads, chunks, indexes, and retrieves project knowledge with provenance using FastEmbed and Qdrant hybrid retrieval. The RAG MCP exposes its existing Python API and manages Qdrant startup/initialization for each operation. The Web Research MCP provides read-only Exa and English Wikipedia evidence; the web-research skill guides its use. Automatic transfer from web research into RAG is not implemented. See [`RAG_CHAT.md`](RAG_CHAT.md), [`RAG/README.md`](RAG/README.md), [`RAG_MCP_CHAT.md`](RAG_MCP_CHAT.md), [`MCPs/RAGMCP/README.md`](MCPs/RAGMCP/README.md), [`WEB_RESEARCH_MCP_CHAT.md`](WEB_RESEARCH_MCP_CHAT.md), [`WEB_RESEARCH_SKILL_CHAT.md`](WEB_RESEARCH_SKILL_CHAT.md), and [`MCPs/WebResearchMCP/README.md`](MCPs/WebResearchMCP/README.md).
+- **Runtime/deployment model:** Components target local Python execution. RAG MCP and Web Research MCP use stdio as child processes. RAG MCP starts Qdrant on demand; Web Research MCP calls Exa and Wikimedia over HTTPS. MCP-host and live RAG/provider validation remain pending.
+- **Components and responsibilities:** RAG — loads, chunks, indexes, and retrieves knowledge with source provenance. RAG MCP — exposes the RAG API and handles Qdrant readiness/initialization. Web Research MCP — searches Exa and English Wikipedia and returns traceable source evidence. Final answer generation, orchestration, and kit packaging are not implemented.
 - **Trust boundaries and external services:** Web Research MCP sends user queries and selected filters to Exa; Wikipedia queries/titles go to Wikimedia. Exa credentials come from `EXA_API_KEY`; response cache and request counters are stored locally in SQLite. Provider-returned page content is untrusted source material for downstream consumers.
 
 ### Component index
@@ -62,6 +62,7 @@ Build a small reusable foundation alongside a concrete first workflow. Do not tr
 | Component | Responsibility | Chat document | Status |
 | --- | --- | --- | --- |
 | RAG | Ingest, index, and retrieve project knowledge with hybrid RAG | [`RAG_CHAT.md`](RAG_CHAT.md) | Initial pipeline implemented; runtime validation pending |
+| RAG MCP | Expose the local RAG pipeline to chat/MCP clients | [`RAG_MCP_CHAT.md`](RAG_MCP_CHAT.md) | Initial server implemented; MCP host and Docker/Qdrant validation pending |
 | Web Research MCP | Read-only web and Wikipedia research with source provenance | [`WEB_RESEARCH_MCP_CHAT.md`](WEB_RESEARCH_MCP_CHAT.md) | Initial server implemented; live provider validation pending |
 | Web Research Skill | Domain-neutral research workflow using Web Research MCP tools | [`WEB_RESEARCH_SKILL_CHAT.md`](WEB_RESEARCH_SKILL_CHAT.md) | Initial skill implemented; host discovery validation pending |
 
@@ -89,15 +90,15 @@ Record the selected chunking strategy and its concrete specifications here. RAG 
 
 ## Shared interfaces and contracts
 
-- **API/event contracts:** Web Research MCP exposes `search_web`, `search_wikipedia`, and `get_wikipedia_page` over stdio MCP.
-- **Shared schemas:** Web research tools return structured source records with title, canonical URL, provider, text/snippet, and available date or revision metadata; details are in `WEB_RESEARCH_MCP_CHAT.md`.
+- **API/event contracts:** Web Research MCP exposes web search/page tools. RAG MCP exposes initialize, ingestion, hybrid search, indexed-source deletion, and Qdrant stop tools over stdio MCP.
+- **Shared schemas:** Web research tools return structured source records. RAG MCP returns serialized RAG ingestion/evidence records preserving source path, section, chunk ID, and score; details are in the respective component documents.
 - **Error and retry conventions:** Providers are accessed behind small interfaces. Exa has bounded configurable per-run and rolling-window request limits, deduplication/cache, and no retries for authentication, billing, or rate-limit responses. Wikimedia is serialized, cached, and honors Retry-After for 429/503; details are in the component document.
 - **Versioning and compatibility:** TBD
 
 ## Technology and engineering standards
 
-- **Languages and frameworks:** Python 3.14.3 in the current local environment. RAG uses direct `qdrant-client` and FastEmbed. Web Research MCP uses the official Python `mcp` SDK and `httpx`.
-- **Infrastructure and deployment:** Local Qdrant in Docker Desktop using Docker VMM, with a persistent named volume. Web Research MCP runs locally over stdio and uses provider HTTPS APIs; production deployment is TBD.
+- **Languages and frameworks:** Python 3.14.3 in the current local environment. RAG uses direct `qdrant-client` and FastEmbed. Both MCPs use the official Python `mcp` SDK; Web Research MCP also uses `httpx`.
+- **Infrastructure and deployment:** Local Qdrant in Docker Desktop using Docker VMM, with a persistent named volume. MCPs run locally over stdio; production deployment is TBD.
 - **Observability:** TBD
 - **Testing approach:** RAG retrieval evaluation is planned with a small labeled set; runtime validation and evaluation have not yet been completed.
 - **Security standards:** TBD
@@ -108,6 +109,8 @@ Record the selected chunking strategy and its concrete specifications here. RAG 
 - Web research providers return evidence and provenance only; answer generation belongs to a later component.
 - Provider implementations remain behind interfaces so additional search providers can be added without changing MCP tool contracts.
 - Keep Exa account usage bounded and configurable. Local counters coordinate processes only when they share the same SQLite state path on the same machine.
+- RAG MCP does not start Docker at server launch. Each RAG operation ensures Qdrant is running and initializes collection/indexes; stopping Qdrant preserves the data volume.
+- Chat attachment ingestion requires the MCP host to provide a local file path accessible under `RAG_ALLOWED_ROOTS`.
 
 ## Decision log
 
@@ -122,6 +125,7 @@ Record decisions that affect multiple components or define shared technical dire
 | WRMCP-002 | 2026-12-02 | Return structured source records and keep provider integrations behind small interfaces; this MCP does not synthesize final answers. | Retains citation provenance and allows another provider to be added without changing the MCP tool contract. | Confirmed |
 | WRMCP-003 | 2026-12-02 | Keep Exa request counters and cache in a configurable local SQLite state store, with conservative configurable limits, result caps, and bounded retries. | Controls shared local usage across processes that use the same state path without assuming provider quota or price. | Confirmed |
 | WRS-001 | 2026-12-02 | Add a domain-neutral project skill that guides focused research through the implemented Web Research MCP tools. | Reuses the source-preserving MCP boundary while keeping provider configuration and usage controls in the server. | Confirmed |
+| RAGMCP-001 | 2026-12-05 | Expose existing RAGPipeline methods through a dedicated MCP, start Qdrant on demand, and reinitialize indexes before each operation. | Gives chat clients access to RAG without duplicating its logic; Docker stays off until needed and the persistent volume survives stop. | Confirmed |
 | TBD | TBD | TBD | TBD | Proposed / Confirmed / Superseded |
 
 ## Open questions and risks
@@ -140,3 +144,4 @@ Record decisions that affect multiple components or define shared technical dire
 - 2026-12-02: Synchronized the shared project summary with the implemented RAG pipeline and clarified that live runtime validation, retrieval evaluation, answer generation, and MCP/orchestration integration remain open.
 - 2026-12-02: Added the first Web Research MCP component for read-only Exa and Wikipedia evidence retrieval; live provider validation remains pending.
 - 2026-12-02: Added the first reusable project skill for focused, source-grounded research through Web Research MCP.
+- 2026-12-05: Synchronized the project overview with the implemented Web Research MCP and skill, recorded their separate relationship to RAG, and kept live provider/host validation marked pending.

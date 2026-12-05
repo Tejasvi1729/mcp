@@ -19,9 +19,10 @@ Add master-chat notes here when they are useful, then promote durable shared dec
 
 ### Current focus
 
-- Shape a thin reusable foundation alongside a concrete first workflow; the RAG component is the first implemented capability.
+- Shape a thin reusable foundation alongside a concrete first workflow. The repository now has a local RAG pipeline, a read-only Web Research MCP, and a web-research skill.
 - Consider the trip-planning scenario for Jibhi and Shoja as a candidate example, not yet a committed first customer segment or MVP.
-- Bring the RAG implementation to runtime validation and retrieval evaluation before adding generation or orchestration.
+- Validate the Web Research MCP with configured providers and an MCP host; evaluate RAG retrieval against representative questions.
+- Keep the research MCP and RAG pipeline documented as separate components until a web-to-RAG ingestion workflow is implemented.
 
 ### Next decisions to make
 
@@ -31,6 +32,7 @@ Add master-chat notes here when they are useful, then promote durable shared dec
 - Identify components and their boundaries.
 - Record concrete technical design choices and specifications as they are decided (for example, a chunking strategy and its parameters, if applicable).
 - Decide which representative documents and questions will form the RAG evaluation set.
+- Decide whether the first end-to-end workflow needs web research results to be added to the RAG knowledge base.
 
 ### Working notes
 

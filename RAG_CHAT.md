@@ -9,9 +9,9 @@ Work independently on the task at hand. Keep component-specific design and imple
 ## Component summary
 
 - **Purpose:** Ingest project knowledge, retrieve relevant passages, and provide grounded context to a later generation or orchestration layer.
-- **Status:** Initial ingestion and hybrid-retrieval code is in `RAG/`; runtime validation and threshold tuning remain.
+- **Status:** Initial ingestion and hybrid-retrieval code is in `RAG/`; RAG MCP wrapper is in `MCPs/RAGMCP/`; runtime validation and threshold tuning remain.
 - **Owner chat:** `RAG_CHAT` component chat.
-- **Related components:** Master chat, Web Research MCP (separate and not integrated with RAG yet), future orchestration layer.
+- **Related components:** Master chat, RAG MCP (wraps this pipeline), Web Research MCP (separate and not integrated with RAG yet), future orchestration layer.
 - **Code locations:** `RAG/` contains the local Python pipeline and CLI; this document records its design and implementation choices.
 
 ## Responsibilities and boundaries
@@ -19,7 +19,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 - **Owns:** Document ingestion and normalization, chunking, indexing, retrieval, result provenance, and an answer-generation adapter boundary.
 - **Does not own:** Project-wide orchestration, MCP chat coordination, model-provider policy, or the final product workflow.
 - **Upstream dependencies:** Source documents and project code; configured embedding and generation providers.
-- **Downstream dependents:** Future MCP tools and orchestration components that request retrieval or grounded answers. Web Research MCP currently exposes external web evidence separately; direct ingestion into RAG is not implemented.
+- **Downstream dependents:** RAG MCP and future orchestration components that request retrieval or grounded answers. Web Research MCP currently exposes external web evidence separately; direct ingestion into RAG is not implemented.
 
 ## Requirements
 
@@ -124,8 +124,8 @@ Run these commands from the mcp repository root in PowerShell:
 - init starts the Qdrant container if it is stopped, creates it with the configured local ports and persistent volume if it does not exist, waits for its readiness endpoint, then creates/checks the RAG collection and payload indexes.
 - start starts or creates Qdrant and leaves it running without initializing the collection.
 - ingest, search, and delete also ensure Qdrant is running before operating; the container remains running after each command.
-- stop stops the Qdrant container and preserves qdrant_data. The CLI process itself exits when its operation finishes, so stop does not terminate a long-running RAG server; there is no server process in this initial implementation. Use Ctrl+C to interrupt an active CLI operation.
-- The Python API methods do not manage Docker. Start Qdrant with the CLI before calling RAGPipeline methods directly. Docker Desktop itself must already be running for the Docker CLI to reach the engine.
+- stop stops the Qdrant container and preserves qdrant_data. It does not stop a separate MCP process; use the RAG MCP `stop_qdrant` tool to stop only Qdrant while the MCP remains available. The next RAG MCP operation starts Qdrant and checks the collection/indexes again. Use Ctrl+C to interrupt an active CLI operation.
+- The Python API methods do not manage Docker. Start Qdrant with the CLI before calling RAGPipeline methods directly. The RAG MCP wraps the API and ensures Qdrant is running plus the collection/indexes are checked before each tool operation. Docker Desktop itself must already be running for the Docker CLI to reach the engine.
 
 ## Interfaces and contracts
 

@@ -18,7 +18,8 @@ class QdrantContainer:
     VOLUME_NAME = "qdrant_data"
     IMAGE = "qdrant/qdrant:v1.20.0"
 
-    def __init__(self) -> None:
+    def __init__(self, *, quiet: bool = False) -> None:
+        self.quiet = quiet
         self.docker = shutil.which("docker")
         if self.docker is None:
             raise DockerLifecycleError(
@@ -35,11 +36,11 @@ class QdrantContainer:
         if inspect.returncode == 0:
             if inspect.stdout.strip().lower() == "true":
                 self._wait_until_ready()
-                print("Qdrant is already running.")
+                self._report("Qdrant is already running.")
                 return False
             self._run(["start", self.CONTAINER_NAME])
             self._wait_until_ready()
-            print(f"Started Qdrant container '{self.CONTAINER_NAME}'.")
+            self._report(f"Started Qdrant container '{self.CONTAINER_NAME}'.")
             return True
 
         self._run(["volume", "create", self.VOLUME_NAME])
@@ -54,7 +55,7 @@ class QdrantContainer:
             ]
         )
         self._wait_until_ready()
-        print(f"Created and started Qdrant container '{self.CONTAINER_NAME}'.")
+        self._report(f"Created and started Qdrant container '{self.CONTAINER_NAME}'.")
         return True
 
     def stop(self) -> bool:
@@ -65,14 +66,18 @@ class QdrantContainer:
             check=False,
         )
         if inspect.returncode != 0:
-            print("Qdrant container does not exist; nothing to stop.")
+            self._report("Qdrant container does not exist; nothing to stop.")
             return False
         if inspect.stdout.strip().lower() != "true":
-            print("Qdrant is already stopped.")
+            self._report("Qdrant is already stopped.")
             return False
         self._run(["stop", self.CONTAINER_NAME])
-        print(f"Stopped Qdrant. Data remains in Docker volume '{self.VOLUME_NAME}'.")
+        self._report(f"Stopped Qdrant. Data remains in Docker volume '{self.VOLUME_NAME}'.")
         return True
+
+    def _report(self, message: str) -> None:
+        if not self.quiet:
+            print(message)
 
     def _require_engine(self) -> None:
         result = self._run(["info"], check=False)

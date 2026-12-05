@@ -101,3 +101,4 @@ Work independently on the task at hand. Keep component-specific design and imple
 ## Change notes
 
 - 2026-12-02: Created the component record with the first read-only Exa and English Wikipedia MCP implementation, configurable local usage controls, and provider runtime validation marked pending.
+- 2026-12-05: Reconciled shared project status with the implemented server and skill. Provider API and MCP-host validation remain pending; the server remains separate from RAG ingestion.
