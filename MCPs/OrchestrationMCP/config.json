@@ -1,0 +1,6 @@
+{
+  "max_workers": 4,
+  "min_parallel_workstreams": 2,
+  "max_task_characters": 12000,
+  "state_path": ""
+}
