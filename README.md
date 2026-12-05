@@ -43,3 +43,5 @@ The [`MCPs/WebResearchMCP/`](MCPs/WebResearchMCP/) package exposes read-only Exa
 ## Operate from Claude Desktop
 
 Follow [`CLAUDE_DESKTOP_GUIDE.md`](CLAUDE_DESKTOP_GUIDE.md) to configure the Web Research, RAG, and Orchestration MCPs as local stdio servers. Claude Desktop can use their tools; the current orchestration server records work plans but does not launch parallel subagents. Actual subagent execution is currently documented for Claude Code.
+
+> **Where to find logs:** Claude Desktop stores MCP server logs in `%APPDATA%\Claude\logs`. Look for `mcp-server-web-research.log`, `mcp-server-project-rag.log`, and `mcp-server-project-orchestration.log` (filenames may vary by Desktop version). When running a server manually, its logs appear in the PowerShell window.
