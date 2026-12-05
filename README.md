@@ -14,6 +14,7 @@ This repository is an early prototype of a reusable foundation for domain-specif
 - [`WEB_RESEARCH_SKILL_CHAT.md`](WEB_RESEARCH_SKILL_CHAT.md) — reusable web-research skill design and implementation record.
 - [`ORCHESTRATION_MCP_CHAT.md`](ORCHESTRATION_MCP_CHAT.md) — orchestration MCP design and implementation record.
 - [`CLAUDE_DESKTOP_GUIDE.md`](CLAUDE_DESKTOP_GUIDE.md) — Windows setup and operating instructions for Claude Desktop.
+- [`HOW_TO_USE.md`](HOW_TO_USE.md) — setup and practical usage guide for the whole project in Claude Desktop.
 
 ## Current prototype: RAG
 
