@@ -41,7 +41,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 
 - **Component design:** Thin MCP server around a deterministic keyword matcher and SQLite plan store. It matches task text against a fixed vocabulary and returns predefined objectives; it does not generate a task-specific decomposition. No LangChain or hosted model is used.
 - **Key modules/services:** `config.py` loads settings; `planner.py` selects workstreams and manages plan records; `server.py` exposes tools; `skills/orchestration/SKILL.md` instructs Claude Code how to delegate using native subagents.
-- **Execution and lifecycle:** Host launches `python -m MCPs.OrchestrationMCP.server`. Plan items start as `proposed`; the host/assistant records status. Closing a plan does not terminate workers.
+- **Execution and lifecycle:** Host launches `python -m MCPs.OrchestrationMCP.server`. Plan items start as `proposed`; the Claude Code skill asks the host to run suitable items as native subagents, and the master session records status. Closing a plan does not terminate workers. The implementation currently allows closing a plan even if items remain proposed or running; after closure, item updates are rejected.
 - **Configuration use:** Edit `MCPs/OrchestrationMCP/config.json`, then restart the MCP process; settings load once at startup. `ORCHESTRATION_STATE_PATH` in the host environment overrides the JSON `state_path`.
 - **External services:** None.
 - **Failure modes and recovery:** Invalid config prevents startup; invalid task, plan ID, item ID, or status yields a tool error. SQLite state persists across restarts.
@@ -72,7 +72,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 | Persistence | SQLite in user-local application state | Selected | Keeps plans across MCP restarts without an external service. |
 | Planning | Deterministic keyword heuristic | Selected for initial prototype | Provides a code-owned first split; misses semantic nuance and should be reviewed. |
 | Worker runtime | Claude Code native subagents, directed by skill | Host-dependent | MCP cannot start/stop host-owned subagents or create Claude UI chats. |
-| Testing/observability | Not run in this implementation turn | Pending | MCP SDK/host runtime and tool behavior have not been validated. |
+| Testing/observability | Timestamped stderr startup/tool/failure logs; debug stack frames omit task text and exception text | Implemented; MCP host runtime remains pending | Plan contents stay in the local plan database by design, not in diagnostic logs. |
 
 ## Implementation plan and status
 
@@ -92,11 +92,12 @@ Work independently on the task at hand. Keep component-specific design and imple
 
 ## Open questions, assumptions, and risks
 
-- **Open questions:** Which Claude Code host/version will load the MCP and skill? Should plan retention/deletion be configurable? Which real tasks should tune the initial workstream vocabulary?
+- **Open questions:** Which Claude Code host/version will load the MCP and skill? Should a plan be prevented from closing while work items remain active? Should plan retention/deletion be configurable? Which real tasks should tune the initial workstream vocabulary?
 - **Assumptions:** Host can load this stdio MCP and discover the skill; when running in Claude Code, native subagents are available.
-- **Risks and mitigations:** Keyword heuristic may miss dependencies or split falsely; label it as advisory, return a review reminder, and keep master synthesis in one session. Plan closure cannot cancel running Claude Code subagents.
+- **Risks and mitigations:** Keyword heuristic may miss dependencies or split falsely; label it as advisory, return a review reminder, and keep master synthesis in one session. Plan closure cannot cancel running Claude Code subagents and currently does not prevent closing with active items, which makes their status un-updatable afterward.
 
 ## Change notes
 
 - 2026-12-05: Added the initial orchestration MCP, local config/state, and Claude Code delegation skill. Host-level subagent lifecycle remains outside MCP control.
 - 2026-12-05: Synchronized component notes with the implementation: worker cap is 2–12, proposed objectives are predefined templates, and item statuses have no transition graph.
+- 2026-12-05: Expanded tool descriptions, added safe stderr diagnostics, and documented Claude Desktop use as manual plan tracking; only Claude Code's native subagents execute parallel work in the current design.

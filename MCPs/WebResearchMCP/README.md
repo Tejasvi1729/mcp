@@ -39,6 +39,8 @@ For a temporary setting that lasts only for the current PowerShell window, use `
 
 The server uses stdio, which lets an MCP host launch it as a child process. Configure the host to run the command above and pass the two environment variables in that host's environment. The `mcp` dependency is the official MCP Python SDK; `httpx` is used for provider HTTP requests. No Exa-specific SDK is needed.
 
+For Claude Desktop on Windows, use the repository's [Claude Desktop guide](../../CLAUDE_DESKTOP_GUIDE.md), which configures all three project MCPs through a working-directory-independent launcher.
+
 ## Limits, caching, and retries
 
 The defaults are deliberately conservative and are controls, not assumptions about provider quotas or prices:
@@ -69,6 +71,10 @@ SQLite cache contents include returned article/search text and should be kept in
 
 Result limits are capped by configuration. Web filters map to Exa's documented domain and publication-date filters. URLs and provider metadata are preserved for citation by later RAG or answer-generation components.
 
+## Diagnostics
+
+The server writes timestamped startup, result-count, and failure events to stderr. Validation and provider failures retain safe, actionable descriptions; unexpected errors are returned with a log-location hint. Logs do not include queries, API keys, or provider response bodies. Set `MCP_LOG_LEVEL=DEBUG` in the server environment to include stack frames without exception text.
+
 ## Status and limits
 
-Implementation is present and passes Python syntax compilation. Runtime connection to the MCP SDK or live Exa/Wikipedia APIs has not been validated here: the current environment does not have the new `mcp` dependency installed, `EXA_API_KEY` is not configured, and no Wikipedia contact identity is configured. Install the documented requirements and configure credentials/contact through the host environment before runtime validation. Search is limited to English Wikipedia. Exa content is returned from the search response, not fetched independently; arbitrary browser-based page scraping, authentication-gated sources, and final answer generation are out of scope. The local shared budget does not coordinate across machines.
+Implementation is present. Runtime connection to the MCP SDK or live Exa/Wikipedia APIs has not been validated here: install the documented requirements and configure credentials/contact through the host environment before runtime validation. Search is limited to English Wikipedia. Exa content is returned from the search response, not fetched independently; arbitrary browser-based page scraping, authentication-gated sources, and final answer generation are out of scope. The local shared budget does not coordinate across machines.

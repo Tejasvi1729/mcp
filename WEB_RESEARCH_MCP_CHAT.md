@@ -70,7 +70,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 | Language/framework | Python 3.14.3; official `mcp` SDK v2; stdio transport | Selected | Aligns with current local Python environment and official current SDK docs; stdio supports local MCP hosts. |
 | Libraries/services | `httpx`; direct Exa and MediaWiki APIs | Selected | Reuses project environment's HTTP client and avoids provider SDK requirements; `httpx` is declared as a direct dependency. |
 | Persistence | SQLite in configurable user-local state path | Selected | Shares cache and Exa rolling-window counters among same-machine processes using the same state file. Does not coordinate across machines. |
-| Testing/observability | Python syntax compilation completed; SDK/provider runtime validation pending | Pending | MCP SDK is not installed in the current environment and provider credentials/contact identity are not configured; no source contents or secrets are logged. |
+| Testing/observability | Timestamped stderr startup/result/failure logs; debug stack frames omit exception text | Implemented; SDK/provider runtime validation pending | Logs omit queries, API keys, and provider response bodies. |
 
 ## Implementation plan and status
 
@@ -102,3 +102,4 @@ Work independently on the task at hand. Keep component-specific design and imple
 
 - 2026-12-02: Created the component record with the first read-only Exa and English Wikipedia MCP implementation, configurable local usage controls, and provider runtime validation marked pending.
 - 2026-12-05: Reconciled shared project status with the implemented server and skill. Provider API and MCP-host validation remain pending; the server remains separate from RAG ingestion.
+- 2026-12-05: Expanded tool descriptions and added safe stderr diagnostics; linked the Claude Desktop guide while keeping provider runtime validation pending.

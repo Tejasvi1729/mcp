@@ -71,7 +71,7 @@ Work independently on the task at hand. Keep component-specific design and imple
 | Language/framework | Python and official `mcp` SDK v2 | Selected | Same environment and SDK line as Web Research MCP. |
 | Libraries/services | Existing RAG dependencies, plus `mcp` SDK | Selected | Reuse current RAG code rather than duplicate it. |
 | Persistence | Existing Qdrant named Docker volume `qdrant_data` | Selected | Index persists while container is stopped. |
-| Testing/observability | Syntax compilation only; runtime MCP/Docker validation pending | Pending | MCP SDK isn't installed in the current environment; live container validation wasn't run. |
+| Testing/observability | Timestamped stderr lifecycle/tool logs with safe failure descriptions; optional `MCP_LOG_LEVEL=DEBUG` stack frames | Implemented; MCP/Docker runtime validation pending | Logs omit tool arguments and document contents; stdout remains reserved for MCP protocol. |
 
 ## Implementation plan and status
 
@@ -101,3 +101,4 @@ Work independently on the task at hand. Keep component-specific design and imple
 ## Change notes
 
 - 2026-12-05: Created the RAG MCP component record and documented chat-upload path and Qdrant lifecycle behavior.
+- 2026-12-05: Expanded tool descriptions and added safe stderr lifecycle/error logs; documented Claude Desktop local-path and Qdrant operation in the shared host guide.

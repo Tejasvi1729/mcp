@@ -13,6 +13,7 @@ This repository is an early prototype of a reusable foundation for domain-specif
 - [`RAG_MCP_CHAT.md`](RAG_MCP_CHAT.md) — RAG MCP design and implementation record.
 - [`WEB_RESEARCH_SKILL_CHAT.md`](WEB_RESEARCH_SKILL_CHAT.md) — reusable web-research skill design and implementation record.
 - [`ORCHESTRATION_MCP_CHAT.md`](ORCHESTRATION_MCP_CHAT.md) — orchestration MCP design and implementation record.
+- [`CLAUDE_DESKTOP_GUIDE.md`](CLAUDE_DESKTOP_GUIDE.md) — Windows setup and operating instructions for Claude Desktop.
 
 ## Current prototype: RAG
 
@@ -37,4 +38,8 @@ The [`MCPs/WebResearchMCP/`](MCPs/WebResearchMCP/) package exposes read-only Exa
 ## Project skills
 
 - [`skills/web-research/SKILL.md`](skills/web-research/SKILL.md) — focused, source-grounded research through the Web Research MCP.
-- [`skills/orchestration/SKILL.md`](skills/orchestration/SKILL.md) — use the planner and Claude Code native subagents for independent work.
+- [`skills/orchestration/SKILL.md`](skills/orchestration/SKILL.md) — use the planner and Claude Code native subagents for independent work instead of manually created chats.
+
+## Operate from Claude Desktop
+
+Follow [`CLAUDE_DESKTOP_GUIDE.md`](CLAUDE_DESKTOP_GUIDE.md) to configure the Web Research, RAG, and Orchestration MCPs as local stdio servers. Claude Desktop can use their tools; the current orchestration server records work plans but does not launch parallel subagents. Actual subagent execution is currently documented for Claude Code.

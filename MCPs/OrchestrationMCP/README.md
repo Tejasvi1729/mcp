@@ -46,6 +46,8 @@ Edit `MCPs/OrchestrationMCP/config.json`:
 
 `ORCHESTRATION_STATE_PATH` overrides the configured database location. Plans store task text and work-item summaries locally in SQLite without encryption; avoid including secrets.
 
+The current planner defines four workstream categories, so setting `max_workers` above four does not create additional categories.
+
 ### How to change the config
 
 1. Stop or restart the Orchestration MCP from the host before editing its settings.
@@ -76,4 +78,8 @@ For example, to allow at most two proposed workstreams and require two detected 
 
 ## State and limitations
 
-Plan records persist across server restarts. Closing a plan is not deletion; no cleanup/retention tool is provided yet. The heuristic recognizes only the configured workstream vocabulary in `planner.py`, so a weak/no delegation recommendation does not prove that a task has no parallel structure. Host-level subagent creation, approval, visibility, and termination are outside the MCP contract.
+Plan records persist across server restarts. Closing a plan is not deletion; no cleanup/retention tool is provided yet. The current implementation permits closing a plan while items are still proposed or running; once closed, item updates are rejected. The heuristic recognizes only the fixed workstream vocabulary in `planner.py` and emits predefined objectives, so a weak/no delegation recommendation does not prove a task has no parallel structure. Host-level subagent creation, approval, visibility, and termination are outside the MCP contract.
+
+## Diagnostics
+
+The server logs startup, tool outcomes, and safe failure descriptions to stderr. Plan task text and work-item summaries are persisted by design, but are not copied into diagnostic logs. Unexpected errors include a host-facing hint to inspect the MCP server log; `MCP_LOG_LEVEL=DEBUG` adds stack frames without exception text.

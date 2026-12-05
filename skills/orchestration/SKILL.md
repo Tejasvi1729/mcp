@@ -13,6 +13,6 @@ Use the Project Orchestration MCP when a request appears to contain independent 
 4. Record worker progress and a concise result using `update_work_item(plan_id, item_id, status, summary)`. Use `get_work_plan` when resuming or checking progress.
 5. When the overall work is complete, call `close_work_plan(plan_id)`.
 
-Do not describe a plan record as an agent or chat session. The MCP does not start, inspect, or terminate Claude sessions or subagents. If the current host has no native subagent support, present the plan for manual delegation.
+Do not describe a plan record as an agent or chat session. The MCP does not start, inspect, or terminate Claude sessions or subagents. If the current host has no native subagent support, present the proposed plan as informational and do not ask the user to recreate the work as multiple manual chats.
 
 Use one session for simple, sequential, or tightly coupled tasks. Do not create parallel work just because a task sounds broad. Respect the configured worker cap and the host's approval controls.

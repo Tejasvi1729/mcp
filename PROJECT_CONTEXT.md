@@ -33,7 +33,7 @@ Build a small reusable foundation alongside a concrete first workflow. Do not tr
 - **Work coordination:** Use native subagents provided by the chosen AI host when supported, rather than requiring users to manually create multiple chat sessions. The current orchestration prototype targets Claude Code's native subagents through its skill; broader host support is not implemented yet.
 - **First workflow:** Choose one target team and one job to solve end to end. The Jibhi–Shoja trip-planning scenario is a candidate example, not a confirmed first market or committed MVP.
 - **Learning loop:** Use the first implementation with representative users, capture what helps and what fails, then refine the workflow and extract general-purpose pieces based on evidence.
-- **Scope control:** Treat MCP servers, RAG, skills, and coordinated chat sessions as hypotheses to validate against the workflow. Add them when they solve a demonstrated need.
+- **Scope control:** Treat MCP servers, RAG, skills, and host-managed subagents as product capabilities to validate against the workflow. Add or generalize them when they solve a demonstrated need.
 - **Success criteria:** TBD; define observable user value for the first workflow before treating the foundation as successful.
 
 ## Requirements
@@ -54,9 +54,9 @@ Build a small reusable foundation alongside a concrete first workflow. Do not tr
 
 ## System architecture
 
-- **Architecture overview:** The local RAG pipeline loads, chunks, indexes, and retrieves project knowledge with provenance using FastEmbed and Qdrant hybrid retrieval. The RAG MCP exposes its existing Python API and manages Qdrant startup/initialization for each operation. The Web Research MCP provides read-only Exa and English Wikipedia evidence; the web-research skill guides its use. The initial Orchestration MCP uses a local deterministic heuristic to recommend workstreams and SQLite to track plans; the orchestration skill guides Claude Code to use its native subagents. The MCP does not launch, inspect, or terminate those host-owned subagents or create visible chat sessions. Automatic transfer from web research into RAG is not implemented.
+- **Architecture overview:** The local RAG pipeline loads, chunks, indexes, and retrieves project knowledge with provenance using FastEmbed and Qdrant hybrid retrieval. The RAG MCP exposes its existing Python API and manages Qdrant startup/initialization for each operation. The Web Research MCP provides read-only Exa and English Wikipedia evidence; the web-research skill guides its use. The initial Orchestration MCP uses a local deterministic heuristic to recommend workstreams and SQLite to track plans; the orchestration skill tells Claude Code to run native subagents for reviewed work items, replacing the need for users to manually create multiple chats. The MCP itself does not launch, inspect, or terminate host-owned subagents. Broader host support and automatic transfer from web research into RAG are not implemented.
 - **Runtime/deployment model:** Components target local Python execution. RAG, Web Research, and Orchestration MCPs use stdio as child processes. RAG MCP starts Qdrant on demand; Web Research MCP calls Exa and Wikimedia over HTTPS; Orchestration MCP is local-only. MCP-host and live runtime validation remain pending.
-- **Components and responsibilities:** RAG — loads, chunks, indexes, and retrieves knowledge with source provenance. RAG MCP — exposes the RAG API and handles Qdrant readiness/initialization. Web Research MCP — searches Exa and English Wikipedia and returns traceable source evidence. Orchestration MCP — recommends workstream splits and tracks plans, while host-native Claude Code subagents perform delegated tasks. Final synthesis stays with the master session; kit packaging is not implemented.
+- **Components and responsibilities:** RAG — loads, chunks, indexes, and retrieves knowledge with source provenance. RAG MCP — exposes the RAG API and handles Qdrant readiness/initialization. Web Research MCP — searches Exa and English Wikipedia and returns traceable source evidence. Orchestration MCP — recommends workstream splits and tracks plans, while the Claude Code host runs reviewed work items in native subagents. Final synthesis stays with the master session; kit packaging is not implemented.
 - **Trust boundaries and external services:** Web Research MCP sends user queries and selected filters to Exa; Wikipedia queries/titles go to Wikimedia. Exa credentials come from `EXA_API_KEY`; response cache and request counters are stored locally in SQLite. RAG MCP accepts local paths only under `RAG_ALLOWED_ROOTS` and controls the local Qdrant container. Orchestration MCP stores task text and summaries in local SQLite and does not invoke external services. Provider-returned page content is untrusted source material for downstream consumers.
 
 ### Component index
@@ -96,14 +96,14 @@ Record the selected chunking strategy and its concrete specifications here. RAG 
 
 - **API/event contracts:** Web Research MCP exposes web search/page tools. RAG MCP exposes initialize, ingestion, hybrid search, indexed-source deletion, and Qdrant stop tools over stdio MCP. Orchestration MCP exposes task assessment and local work-plan lifecycle tools.
 - **Shared schemas:** Web research tools return structured source records. RAG MCP returns serialized RAG ingestion/evidence records preserving source path, section, chunk ID, and score. Orchestration MCP returns plans with titled work items and status; component records document details.
-- **Error and retry conventions:** Providers are accessed behind small interfaces. Exa has bounded configurable per-run and rolling-window request limits, deduplication/cache, and no retries for authentication, billing, or rate-limit responses. Wikimedia is serialized, cached, and honors Retry-After for 429/503; details are in the component document.
+- **Error and retry conventions:** Providers are accessed behind small interfaces. Exa has bounded configurable per-run and rolling-window request limits, deduplication/cache, and no retries for authentication, billing, or rate-limit responses. Wikimedia is serialized, cached, and honors Retry-After for 429/503; details are in the component document. MCP tool errors should describe the operation and recovery step; server logs should add safe operation metadata without recording secrets, full queries, document contents, or provider response bodies.
 - **Versioning and compatibility:** TBD
 
 ## Technology and engineering standards
 
 - **Languages and frameworks:** Python 3.14.3 in the current local environment. RAG uses direct `qdrant-client` and FastEmbed. All MCP servers use the official Python `mcp` SDK; Web Research MCP also uses `httpx`.
 - **Infrastructure and deployment:** Local Qdrant in Docker Desktop using Docker VMM, with a persistent named volume. MCPs run locally over stdio; production deployment is TBD.
-- **Observability:** TBD
+- **Observability:** MCP servers use timestamped Python logging on stderr so stdout remains reserved for stdio protocol messages. Tool boundaries report validation/provider failures and unexpected exception types; stack frames are available at `MCP_LOG_LEVEL=DEBUG`, without logging tool arguments or exception text. RAG CLI diagnostics also go to stderr and can include tracebacks with `--verbose`. Claude Desktop MCP process logs are available under `%APPDATA%\Claude\logs`.
 - **Testing approach:** Python syntax compilation is documented for new MCPs; live MCP-host/provider and Docker/Qdrant validation remain pending. RAG retrieval evaluation is planned with a small labeled set.
 - **Security standards:** TBD
 - **Repository conventions:** TBD
@@ -116,7 +116,7 @@ Record the selected chunking strategy and its concrete specifications here. RAG 
 - RAG MCP does not start Docker at server launch. Each RAG operation ensures Qdrant is running and initializes collection/indexes; stopping Qdrant preserves the data volume.
 - Chat attachment ingestion requires the MCP host to provide a local file path accessible under `RAG_ALLOWED_ROOTS`.
 - Orchestration MCP only proposes and tracks work items. Actual subagent creation and termination are owned by Claude Code; the plan tracker cannot manage those sessions.
-- The orchestration planner uses fixed keyword categories and predefined objectives. Its proposal is advisory and must be reviewed; it does not establish that workstreams are truly independent.
+- The orchestration planner uses fixed keyword categories and predefined objectives. Its proposal is advisory and must be reviewed; it does not establish that workstreams are truly independent. The companion skill is the layer that asks Claude Code to run native subagents; the MCP itself only stores and reports plans.
 
 ## Decision log
 
@@ -134,6 +134,7 @@ Record decisions that affect multiple components or define shared technical dire
 | RAGMCP-001 | 2026-12-05 | Expose existing RAGPipeline methods through a dedicated MCP, start Qdrant on demand, and reinitialize indexes before each operation. | Gives chat clients access to RAG without duplicating its logic; Docker stays off until needed and the persistent volume survives stop. | Confirmed |
 | ORCH-001 | 2026-12-05 | Use a deterministic local heuristic to suggest independent workstreams; use Claude Code native subagents for execution and keep lifecycle control with the host. | Avoids model API calls while respecting that MCP tools cannot create or terminate Claude UI sessions. | Confirmed |
 | ORCH-002 | 2026-12-05 | Persist orchestration plans and work-item status in local SQLite; closing a plan does not kill workers. | Supports resumable tracking without claiming control over host-owned subagents. | Confirmed |
+| LOG-001 | 2026-12-05 | Write MCP diagnostics to stderr and exclude tool arguments, full queries, document contents, credentials, and provider response bodies from logs. | Protects MCP stdout framing and avoids retaining sensitive request/content data in logs; structured tool descriptions and safe failure metadata support diagnosis. | Confirmed |
 | TBD | TBD | TBD | TBD | Proposed / Confirmed / Superseded |
 
 ## Open questions and risks
@@ -156,3 +157,4 @@ Record decisions that affect multiple components or define shared technical dire
 - 2026-12-05: Added the initial Orchestration MCP, local plan tracking, and Claude Code delegation skill; actual host subagent lifecycle remains host-owned and validation is pending.
 - 2026-12-05: Synchronized the shared project docs with the RAG MCP and orchestration component, including their host boundaries, current persistence behavior, and validation status.
 - 2026-12-05: Updated the product direction to favor host-native subagents over manually created multiple chats; current orchestration skill support is specifically for Claude Code.
+- 2026-12-05: Added shared MCP logging and error-reporting guidance and documented a Claude Desktop setup path; Desktop can call the tools but the orchestration MCP does not launch subagents.

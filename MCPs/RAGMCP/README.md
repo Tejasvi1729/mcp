@@ -63,6 +63,10 @@ Every initialize, ingest, search, and delete operation checks/starts Qdrant and 
 
 Search returns evidence only. The chat model uses those results to write an answer; the server does not generate one.
 
+## Diagnostics
+
+The server writes timestamped tool and lifecycle events to stderr, including result or file counts and safe failure descriptions. Unexpected tool errors tell the host to check the MCP server log; debug level adds stack frames without logging tool arguments or document text. Stdout remains reserved for MCP protocol messages. Configure `MCP_LOG_LEVEL=DEBUG` in the host environment when investigating a failure.
+
 ## Status
 
 The MCP wrapper and documentation are implemented. Python syntax compilation is the available verification; runtime MCP-host and live Docker/Qdrant validation remains pending because the MCP SDK is not installed in the current environment and a live RAG operation was not run.

@@ -216,6 +216,7 @@ The following is a setup sequence, not a record that the steps have already been
 
 - 2026-12-02: Synchronized the shared project overview and repository README with the implemented RAG scope; evidence retrieval is implemented, while runtime validation and quality evaluation remain pending.
 - 2026-12-02: Updated CLI lifecycle behavior: init starts Qdrant and initializes its collection; start ensures only the container is running; ingest/search/delete ensure Qdrant is running; stop stops Qdrant and preserves its volume. Docker Desktop itself must already be running.
+- 2026-12-05: Added contextual document-loader errors and stderr CLI diagnostics, including optional traceback output with `--verbose`; source text is not included in progress logs.
 
 - 2026-12-01: Created from `COMPONENT_CHAT_TEMPLATE.md` after reading `MASTER_CHAT.md` and repository guidance. Recorded the confirmed hybrid retrieval stack, local Qdrant/FastEmbed choices, semantic-first chunking rules, Mermaid diagram, and setup sequence. Generator model remains open.
 - 2026-12-01: Added the first Python pipeline implementation: text/Markdown/PDF/DOCX/HTML/code loaders, tokenizer-bounded semantic chunking, local BGE embeddings, Qdrant BM25+dense RRF retrieval, provenance results, and CLI commands. Runtime validation and retrieval evaluation remain.

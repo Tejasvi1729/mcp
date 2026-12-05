@@ -129,22 +129,28 @@ class DocumentLoader:
         if suffix not in SUPPORTED_EXTENSIONS:
             raise ValueError(f"Unsupported file type {suffix or '(no extension)'}: {file_path}")
 
-        if suffix == ".pdf":
-            units = self._load_pdf(file_path)
-        elif suffix == ".docx":
-            units = self._load_docx(file_path)
-        elif suffix in {".html", ".htm"}:
-            units = self._load_html(file_path)
-        else:
-            raw = file_path.read_text(encoding="utf-8-sig", errors="replace")
-            if suffix in {".md", ".markdown"}:
-                units = _markdown_units(raw)
-            elif suffix == ".py":
-                units = _python_units(raw)
-            elif suffix in CODE_EXTENSIONS:
-                units = _code_block_units(raw)
+        try:
+            if suffix == ".pdf":
+                units = self._load_pdf(file_path)
+            elif suffix == ".docx":
+                units = self._load_docx(file_path)
+            elif suffix in {".html", ".htm"}:
+                units = self._load_html(file_path)
             else:
-                units = _paragraph_units(raw)
+                raw = file_path.read_text(encoding="utf-8-sig", errors="replace")
+                if suffix in {".md", ".markdown"}:
+                    units = _markdown_units(raw)
+                elif suffix == ".py":
+                    units = _python_units(raw)
+                elif suffix in CODE_EXTENSIONS:
+                    units = _code_block_units(raw)
+                else:
+                    units = _paragraph_units(raw)
+        except Exception as error:
+            raise RuntimeError(
+                f"Could not read or parse {suffix} document {file_path} "
+                f"({type(error).__name__}): {error}"
+            ) from error
 
         units = [ContentUnit(_clean(unit.text), unit.section, unit.kind) for unit in units]
         units = [unit for unit in units if unit.text]

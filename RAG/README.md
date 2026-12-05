@@ -37,6 +37,12 @@ Search with hybrid retrieval (20 BM25 and 20 dense candidates, fused with RRF, t
 .\.venv\Scripts\python.exe -m RAG.cli search 'invoice retry policy' --top-k 8 --content-type md
 ```
 
+CLI progress and error messages go to stderr, leaving search evidence on stdout. If a command fails and you need a Python traceback, place `--verbose` before the subcommand:
+
+```powershell
+.\.venv\Scripts\python.exe -m RAG.cli --verbose ingest 'C:\path\to\knowledge'
+```
+
 Delete the indexed chunks for one source file:
 
 ```powershell
